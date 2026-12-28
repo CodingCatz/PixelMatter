@@ -2,7 +2,7 @@
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · 日本語 · [한국어](README.ko.md)
 
-言葉や参考画像から、AI が**あとから編集できる**ドット絵素材を描きます。部位ごとの質感は細かく調整できる「マテリアル」で、パーツのドラッグや1ドット単位の修正もできます。Claude Code、Codex、claude.ai で使えます。
+言葉や参考画像から、AI が**あとから編集できる**ドット絵素材を描きます。部位ごとの質感は細かく調整できる「マテリアル」で、パーツのドラッグや1ドット単位の修正もできます。Claude Code、Codex、Gemini CLI、Cursor、GitHub Copilot、claude.ai で使えます。
 
 ![エディター：左にライブラリ、中央に作品、右にマテリアル](assets/studio.png)
 
@@ -23,10 +23,23 @@ claude plugin marketplace add CodingCatz/PixelMatter
 claude plugin install pixel-matter@pixel-matter
 ```
 
-**Codex**：入力欄に次を入力
+**Codex**
 
-```text
-$skill-installer インストール https://github.com/CodingCatz/PixelMatter/tree/main/skills/pixel-matter
+```bash
+codex plugin marketplace add CodingCatz/PixelMatter
+codex plugin add pixel-matter@pixel-matter
+```
+
+**Gemini CLI**
+
+```bash
+gemini skills install https://github.com/CodingCatz/PixelMatter.git --path skills/pixel-matter
+```
+
+**Cursor、GitHub Copilot など**、Agent Skills に対応した AI ツール
+
+```bash
+npx skills add CodingCatz/PixelMatter
 ```
 
 **claude.ai**：[pixel-matter.zip](https://github.com/CodingCatz/PixelMatter/raw/main/pixel-matter.zip) をダウンロードし、展開せずにスキル設定ページでアップロードして、コード実行とファイル作成を有効にします。

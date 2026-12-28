@@ -2,7 +2,7 @@
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · 简体中文 · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-用说的，或给一张参考图，让 AI 画出**能继续编辑**的像素素材。每个部位的质感是一颗可以细调的“材质球”，也能拖动零件、逐格手修。Claude Code、Codex、claude.ai 都能用。
+用说的，或给一张参考图，让 AI 画出**能继续编辑**的像素素材。每个部位的质感是一颗可以细调的“材质球”，也能拖动零件、逐格手修。Claude Code、Codex、Gemini CLI、Cursor、GitHub Copilot、claude.ai 都能用。
 
 ![编辑器：左边成品库、中间成品、右边材质球](assets/studio-zh.png)
 
@@ -23,10 +23,23 @@ claude plugin marketplace add CodingCatz/PixelMatter
 claude plugin install pixel-matter@pixel-matter
 ```
 
-**Codex**：在对话框输入
+**Codex**
 
-```text
-$skill-installer 安装 https://github.com/CodingCatz/PixelMatter/tree/main/skills/pixel-matter
+```bash
+codex plugin marketplace add CodingCatz/PixelMatter
+codex plugin add pixel-matter@pixel-matter
+```
+
+**Gemini CLI**
+
+```bash
+gemini skills install https://github.com/CodingCatz/PixelMatter.git --path skills/pixel-matter
+```
+
+**Cursor、GitHub Copilot 和其他**支持 Agent Skills 的 AI 工具
+
+```bash
+npx skills add CodingCatz/PixelMatter
 ```
 
 **claude.ai**：下载 [pixel-matter.zip](https://github.com/CodingCatz/PixelMatter/raw/main/pixel-matter.zip)，不用解压，在技能设置页上传，并开启代码执行与文件创建。

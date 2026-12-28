@@ -2,7 +2,7 @@
 
 English · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-Describe a prop, or give a reference photo, and get pixel art you can **keep editing**. Every area has its own tunable 2D pixel material, and you can drag parts or fix single pixels by hand. Works with Claude Code, Codex and claude.ai.
+Describe a prop, or give a reference photo, and get pixel art you can **keep editing**. Every area has its own tunable 2D pixel material, and you can drag parts or fix single pixels by hand. Works with Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot and claude.ai.
 
 ![The editor: library on the left, sprite in the middle, materials on the right](assets/studio.png)
 
@@ -23,10 +23,23 @@ claude plugin marketplace add CodingCatz/PixelMatter
 claude plugin install pixel-matter@pixel-matter
 ```
 
-**Codex**: type this in the chat box
+**Codex**
 
-```text
-$skill-installer install https://github.com/CodingCatz/PixelMatter/tree/main/skills/pixel-matter
+```bash
+codex plugin marketplace add CodingCatz/PixelMatter
+codex plugin add pixel-matter@pixel-matter
+```
+
+**Gemini CLI**
+
+```bash
+gemini skills install https://github.com/CodingCatz/PixelMatter.git --path skills/pixel-matter
+```
+
+**Cursor, GitHub Copilot and other AI tools** that support Agent Skills
+
+```bash
+npx skills add CodingCatz/PixelMatter
 ```
 
 **claude.ai**: download [pixel-matter.zip](https://github.com/CodingCatz/PixelMatter/raw/main/pixel-matter.zip), upload it on the skills settings page without unzipping, and turn on code execution and file creation.
