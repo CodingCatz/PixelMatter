@@ -1,0 +1,12 @@
+{
+  "name": "pixel-matter",
+  "description": "PixelMatter: editable pixel art props with 2D pixel materials",
+  "owner": { "name": "CodingCatz" },
+  "plugins": [
+    {
+      "name": "pixel-matter",
+      "source": "./",
+      "description": "Editable pixel art props with tweakable 2D pixel materials. 用說的產出可編輯的像素素材。"
+    }
+  ]
+}

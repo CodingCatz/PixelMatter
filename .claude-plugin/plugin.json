@@ -1,0 +1,8 @@
+{
+  "name": "pixel-matter",
+  "version": "1.0.0",
+  "description": "Describe a prop or give a reference photo and get editable pixel art with tweakable 2D pixel materials. 用說的或給參考圖，產出能繼續編輯的像素素材，質感用材質球調。",
+  "author": { "name": "CodingCatz" },
+  "homepage": "https://github.com/CodingCatz/PixelMatter",
+  "keywords": ["pixel-art", "sprite", "game-assets", "material"]
+}

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixelMatter 像素質感</title>
+<!--
+  PixelMatter 編輯器：直接用瀏覽器開，或由本機程式 studio.js 提供；同資料夾要有下方 script 列出的 js。
+  版面：左側成品庫、上方彈出選單、中間單一檢視、底部固定對話框（描述、參考圖、送出）。手修時對話框換成畫布工具。
+-->
+<style>
+  :root { --bg: #1b1d22; --panel: #23262d; --raise: #2c3038; --line: #343842; --ink: #e6e6e3; --dim: #a3a7b1; --accent: #e2a54a; --bad: #ee8474; --stage: #5e5f63; }
+  * { box-sizing: border-box; scrollbar-color: #3d424d transparent; scrollbar-width: thin; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.5 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  :lang(zh-Hans) body { font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; } :lang(ja) body { font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", Meiryo, system-ui, sans-serif; } :lang(ko) body { font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  .hidden { display: none !important; }
+  button, select, input, textarea { font: inherit; color: var(--ink); }
+  button, select { background: var(--raise); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover { border-color: var(--dim); } button:disabled { opacity: .4; cursor: default; } button[aria-pressed=true] { border-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input[type=color] { width: 36px; height: 28px; padding: 2px; background: var(--raise); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; } input[type=checkbox] { accent-color: var(--accent); }
+  .chk { display: flex; gap: 8px; align-items: center; padding: 6px 8px; cursor: pointer; } .spread { justify-content: space-between; } .tight { padding: 0; }
+
+  /* 上方：只有選單按鈕 */
+  header { flex: none; display: flex; gap: 6px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  header button { white-space: nowrap; background: transparent; border-color: transparent; } header button:hover, header button:has(+ :popover-open) { background: var(--raise); } #bDocs { max-width: 240px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .drop::after { content: "▾"; margin-left: 6px; color: var(--dim); } .gap { flex: 1; } header .solid { background: var(--raise); border-color: var(--line); } header .solid[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #1b1d22; font-weight: 600; }
+  .round { width: 36px; height: 36px; padding: 0; border-radius: 50%; display: grid; place-items: center; flex: none; }
+
+  /* 彈出選單 */
+  [popover] { margin: 0; inset: auto; position: fixed; width: 288px; padding: 6px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); overflow-y: auto; }
+  .item { display: block; width: 100%; text-align: left; background: transparent; border-color: transparent; padding: 8px 10px; } .item:hover { background: var(--raise); } .item b { font-weight: 500; } .item small { display: block; color: var(--dim); font-size: 12px; } .item[aria-pressed=true] { background: var(--raise); }
+  .thumb { padding: 4px; background: var(--stage); border: 2px solid transparent; display: grid; place-items: center; min-height: 80px; } .thumb canvas { image-rendering: pixelated; display: block; }
+  #popLang { width: 168px; }
+  #popHelp { width: 440px; max-width: calc(100vw - 16px); padding: 4px 16px 12px; color: var(--dim); } #popHelp b { color: var(--ink); }
+  dialog { width: min(760px, calc(100vw - 32px)); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; } dialog::backdrop { background: rgba(0, 0, 0, .55); } dialog h2 { margin: 0 0 8px; font-size: 16px; }
+  #json { width: 100%; height: min(420px, 55vh); font: 12px/1.5 ui-monospace, Consolas, monospace; white-space: pre; background: #16181d; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; } #jsonErr { color: var(--bad); min-height: 22px; } .end { display: flex; gap: 8px; justify-content: flex-end; }
+  .main { background: var(--accent); color: #1b1d22; border-color: var(--accent); font-weight: 600; }
+
+  /* 左側：成品庫 */
+  #shell { flex: 1; min-height: 0; display: flex; position: relative; } #work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  #lib { width: 232px; flex: none; display: flex; flex-direction: column; background: var(--panel); border-right: 1px solid var(--line); } #libNew { margin: 10px; } #libList { flex: 1; min-height: 0; overflow-y: auto; padding: 0 10px; } #libFoot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border-top: 1px solid var(--line); } #libFoot button { padding: 4px 6px; font-size: 13px; }
+  #lib summary { padding: 8px 2px; cursor: pointer; font-weight: 600; } #lib p { margin: 0 2px 8px; color: var(--dim); font-size: 13px; } .works { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-bottom: 8px; } .works .field { align-self: center; padding: 6px; }
+  .work { display: block; min-width: 0; padding: 4px; background: transparent; border: 2px solid transparent; } .work:hover { background: var(--raise); } .pic { display: grid; place-items: center; height: 88px; background: var(--stage); border-radius: 6px; } .pic canvas { width: 80px; height: 80px; object-fit: contain; image-rendering: pixelated; } .name { display: block; margin-top: 2px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* 中間：一次只看一種檢視 */
+  #out { flex: 1; min-height: 0; overflow: auto; padding: 16px; } #out.one { display: grid; place-items: center; } #out.scene { padding: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin-bottom: 16px; } .center { justify-content: center; margin: 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; } .card h3 { margin: 0; padding-bottom: 6px; font-size: 14px; font-weight: 600; } .card canvas { display: block; } .stage { background: var(--stage); image-rendering: pixelated; } .meta { color: var(--dim); font-size: 12px; padding-top: 6px; }
+  .fit canvas { width: 100%; height: auto; display: block; }
+
+  /* 底部：對話框 */
+  #composer { flex: none; width: min(820px, 100%); margin: 0 auto; padding: 4px 12px 14px; }
+  #status { display: flex; gap: 6px; align-items: center; min-height: 32px; padding: 0 6px; } #msg { flex: 1; color: var(--dim); } .bad { color: var(--bad) !important; } #status button { padding: 2px 10px; font-size: 13px; white-space: nowrap; }
+  #box { background: var(--raise); border: 1px solid #434855; border-radius: 20px; padding: 12px; } #box:focus-within, #composer.over #box { border-color: var(--accent); }
+  #want { display: block; width: 100%; border: 0; outline: 0; resize: none; background: transparent; padding: 2px 6px; max-height: 150px; font-size: 15px; } #want::placeholder { color: var(--dim); }
+  #tools { display: flex; gap: 6px; align-items: center; margin-top: 8px; } #tools button { background: transparent; border-color: transparent; } #tools button:hover { background: #383d47; } #bTarget { color: var(--dim); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #tools #send, #tools #stop { background: var(--accent); color: #1b1d22; } #plus { font-size: 22px; line-height: 1; }
+  #refList { display: flex; flex-wrap: wrap; gap: 8px; } #refList:not(:empty) { margin-bottom: 10px; } .ref { position: relative; width: 76px; } .ref canvas { width: 76px; height: 76px; display: block; background: var(--stage); border-radius: 10px; } .ref button { position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; padding: 0; border-radius: 50%; line-height: 1; } .ref span { display: block; text-align: center; font-size: 12px; color: var(--dim); }
+
+  /* 手修：左工具、中畫布、右顏色與圖層 */
+  #editor { flex: 1; min-height: 0; display: grid; grid-template-columns: 72px minmax(0, 1fr) 232px; }
+  #edTools { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-right: 1px solid var(--line); overflow-y: auto; } #edTools button { display: grid; justify-items: center; gap: 2px; padding: 7px 0; font-size: 12px; background: transparent; border-color: transparent; } #edTools button:hover { background: var(--raise); } #edTools button[aria-pressed=true] { background: var(--accent); color: #1b1d22; }
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  #edMid { display: flex; flex-direction: column; min-width: 0; min-height: 0; } #edBar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 12px; min-height: 46px; } #edBar select, #edBar button { padding: 4px 10px; } #edBar span { color: var(--dim); }
+  #edView { flex: 1; min-height: 0; overflow: auto; } #edView.canvas { display: grid; padding: 12px; } #edView.stages { padding: 16px; } #edCanvas { margin: auto; touch-action: none; display: block; }
+  #edFoot { display: flex; gap: 16px; justify-content: space-between; padding: 6px 12px; min-height: 34px; color: var(--dim); font-size: 13px; }
+  .side { display: flex; flex-direction: column; gap: 8px; padding: 12px; min-height: 0; border-left: 1px solid var(--line); } .side h2 { white-space: nowrap; font-size: 14px; font-weight: 600; margin: 0; flex: 1; } .line { display: flex; gap: 4px; align-items: center; } .line button { width: 32px; height: 32px; padding: 0; }
+  .sws { display: flex; flex-wrap: wrap; gap: 4px; } #edUsed { max-height: 124px; overflow-y: auto; padding: 3px; margin: -3px; flex: none; } .sw { width: 28px; height: 28px; padding: 0; border-radius: 6px; } .sw[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .layers { flex: 1; min-height: 100px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; } .layrow { display: flex; gap: 2px; flex: none; } .lay { flex: 1; min-width: 0; display: flex; gap: 8px; align-items: center; text-align: left; padding: 4px 6px; background: transparent; border-color: transparent; } .lay[aria-pressed=true] { background: var(--raise); border-color: var(--accent); } .lay span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .off .lay { opacity: .45; }
+  .mini { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; background: var(--stage); border-radius: 4px; flex: none; } .ico { padding: 0; width: 28px; display: grid; place-items: center; background: transparent; border-color: transparent; color: #5d626d; } .ico[aria-pressed=true] { color: var(--ink); border-color: transparent; } .ico svg { width: 16px; height: 16px; }
+  /* 零件：左畫布、右零件清單與屬性 */
+  #out.parts, #out.mats { padding: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 248px; grid-template-rows: minmax(0, 1fr); } #ptMain { position: relative; min-width: 0; min-height: 0; overflow: hidden; } #ptCanvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #ptBar { position: absolute; z-index: 1; top: 8px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none; } #ptBar > * { pointer-events: auto; background: var(--raise); } #ptBar button { padding: 4px 10px; } #ptBar label { border-radius: 8px; padding: 4px 10px; }
+  #ptProps { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; align-items: center; flex: none; padding-top: 10px; border-top: 1px solid var(--line); } #ptProps > span { color: var(--dim); font-size: 13px; } #ptProps select, #ptProps input[type=range] { width: 100%; min-width: 0; } #ptProps select { padding: 4px 8px; } #ptProps .line select { flex: 1; }
+  /* 材質球：左成品、右面板；面板頭尾固定，只捲中段 */
+  #out.mats { grid-template-columns: minmax(0, 1fr) 300px; } #blMain { min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 8px 12px; } #blMain .line { align-self: flex-start; } #blMain .line button { width: auto; padding: 4px 10px; } #blCanvas { margin: auto; cursor: pointer; } #blMain p { margin: 0; }
+  .balls { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 4px; } #blList { flex: none; max-height: 172px; overflow-y: auto; } .ball { min-width: 0; padding: 4px 2px; background: transparent; border: 2px solid transparent; display: grid; justify-items: center; gap: 2px; font-size: 12px; } .ball:hover { background: var(--raise); } .ball[aria-pressed=true] { background: var(--raise); border-color: var(--accent); }
+  .ball canvas, .ballrow canvas { width: 46px; height: 46px; object-fit: contain; image-rendering: pixelated; background: var(--stage); border-radius: 8px; padding: 2px; } .ball { align-content: start; } .ball span { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; overflow-wrap: anywhere; }
+  #blSide > h2 { flex: none; } #blTune { flex: 1; min-height: 0; overflow-y: auto; border-top: 1px solid var(--line); padding: 8px 6px 0 0; } #blTune summary { cursor: pointer; padding: 8px 0 4px; font-weight: 600; } #blTune summary small { float: right; color: var(--accent); font-weight: 400; } .knobs { display: grid; grid-template-columns: 68px minmax(0, 1fr) 40px; gap: 6px 8px; align-items: center; padding-bottom: 6px; } .knobs > span { color: var(--dim); font-size: 13px; } .knobs input[type=range], .knobs select { width: 100%; min-width: 0; accent-color: var(--accent); } .knobs select { padding: 4px 8px; } .knobs .chk { padding: 0; font-size: 13px; }
+  .val { padding: 2px 0; font-size: 12px; background: transparent; border-color: transparent; color: var(--accent); } .val:disabled { opacity: 1; color: var(--dim); } #blFoot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: none; padding-top: 8px; border-top: 1px solid var(--line); } #blFoot button { padding: 6px 8px; }
+  #popBall { width: 372px; max-width: calc(100vw - 16px); padding: 10px 12px; } #popBall h2 { margin: 8px 0 4px; font-size: 14px; flex: 1; } #popBall .chk { padding: 2px 0; } #popBall .small { width: auto; height: auto; padding: 2px 10px; font-size: 13px; } .ballrow { display: flex; gap: 8px; align-items: center; padding: 3px 0; } .ballrow .field { flex: 1; min-width: 0; } .ballrow button { white-space: nowrap; }
+  .field { width: 100%; background: #16181d; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; } .num { width: 56px; padding: 6px; } #edResize { padding: 6px 8px; }
+  @media (max-width: 760px) {
+    header { flex-wrap: wrap; gap: 2px; padding: 6px 8px; } header button { padding: 6px 7px; font-size: 13px; } #bDocs { max-width: 150px; } #lib { position: absolute; z-index: 2; inset: 0 auto 0 0; box-shadow: 12px 0 32px rgba(0, 0, 0, .45); } h1 { display: none; } #editor { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) 210px; } #out.parts { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 220px; } #out.mats { grid-template-columns: 1fr; grid-template-rows: 200px minmax(0, 1fr); } #blMain { position: relative; } #blMain .line { position: absolute; top: 8px; left: 12px; } #blSide { overflow: hidden; padding: 8px 12px; } #blSide > h2, #blMain p { display: none; } #blList { display: flex; overflow-x: auto; } #blList .ball { flex: 0 0 64px; } #edTools { flex-direction: row; border: 0; overflow-x: auto; } #edTools button { min-width: 56px; } .side { border: 0; border-top: 1px solid var(--line); overflow-y: auto; } .layers { flex: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <button id="bLib" aria-pressed="true" title="開關左側成品庫">成品庫</button>
+  <button id="bDocs" class="drop hidden" popovertarget="popDocs"><span>稿件</span></button>
+  <button id="bView" class="drop" popovertarget="popView"><span>檢視</span></button>
+  <button id="bDot" class="drop" popovertarget="popDot"><span>1 像素點</span></button>
+  <button id="bColor" class="drop" popovertarget="popColor">轉圖設定</button>
+  <span class="gap"></span>
+  <button id="bMats" class="solid">材質球</button>
+  <button id="bParts" class="solid">調零件</button>
+  <button id="bEdit" class="solid">手修</button>
+  <button class="drop" popovertarget="popSave">下載</button>
+  <button class="round" popovertarget="popHelp" title="說明" aria-label="說明">?</button>
+  <button id="bLang" class="drop" popovertarget="popLang" title="語言" aria-label="語言"><span></span></button>
+</header>
+<div id="shell">
+<aside id="lib" aria-label="成品庫">
+  <button id="libNew">＋ 做新的</button>
+  <div id="libList"><details id="libMine" open></details><details id="libDraft" open></details><details id="libEg" open></details></div>
+  <div id="libFoot"><button id="libName">改名</button><button id="libCopy">複製</button><button id="libJson">編輯配方</button><button id="libDrop">刪除</button></div>
+</aside>
+<div id="work">
+<main id="out"></main>
+<section id="composer" aria-label="描述想要的素材">
+  <div id="status"><span id="msg" role="status"></span><button id="back" class="hidden">回上一版</button><button id="again" class="hidden">看成品再修一次</button></div>
+  <div id="box">
+    <div id="refList"></div>
+    <textarea id="want" rows="1" aria-label="想要的素材"></textarea>
+    <div id="tools">
+      <button id="plus" class="round" popovertarget="popPlus" title="加圖與更多" aria-label="加圖與更多">＋</button>
+      <button id="bTarget" class="drop" popovertarget="popTarget"><span>做新的</span></button>
+      <span class="gap"></span>
+      <button id="send" class="round" aria-label="送出"><svg viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button>
+      <button id="stop" class="round hidden" title="停止" aria-label="停止"><svg viewBox="0 0 20 20"><rect x="6" y="6" width="8" height="8" rx="1" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+  <input type="file" id="refFile" accept="image/*" multiple class="hidden"><input type="file" id="convFile" accept="image/*" class="hidden">
+</section>
+</div>
+</div>
+<section id="editor" class="hidden" aria-label="手修">
+  <div id="edTools"></div>
+  <div id="edMid"><div id="edBar"></div><div id="edView" class="canvas"></div><div id="edFoot"><span id="edMsg" role="status"></span><span id="edInfo"></span></div></div>
+  <div id="edSide" class="side">
+    <div class="line"><h2>顏色</h2><input type="color" id="edColor" aria-label="畫筆顏色"></div>
+    <div id="edTones" class="sws" aria-label="同色系 5 階"></div>
+    <div id="edUsed" class="sws" aria-label="這張用到的色"></div>
+    <div class="line"><h2 id="edCount">圖層</h2><button id="edAdd" title="新增圖層" aria-label="新增圖層">＋</button><button id="edUp" title="上移一層" aria-label="上移一層">↑</button><button id="edDown" title="下移一層" aria-label="下移一層">↓</button><button popovertarget="popLayer" title="更多圖層操作" aria-label="更多圖層操作">⋯</button></div>
+    <div id="edLayers" class="layers"></div>
+  </div>
+  <input type="file" id="edFile" accept=".json" class="hidden">
+</section>
+
+<div id="popDocs" popover></div><div id="popView" popover></div><div id="popDot" popover></div><div id="popColor" popover></div><div id="popSave" popover></div><div id="popPlus" popover></div><div id="popTarget" popover></div><div id="popLayer" popover></div><div id="popShape" popover></div><div id="popPart" popover></div><div id="popBall" popover></div><div id="popLang" popover></div>
+<div id="popHelp" popover>
+  <p><b>畫素材</b>：在底下寫想要什麼，按 Enter 送出。畫好後對話框會自動換成「改這個」，接著說想改哪裡就好；要畫別的，把對象切回「做新的」。用的是你自己的 AI 用量。</p>
+  <p><b>材質球</b>：每個部位的質感是一顆材質球。點成品的部位（或右邊的球）選一顆，拖滑桿邊調邊看：陰影、亮部、高光、反射、紋理、色階、外框都能改。模板只是快速起點；數字亮起來代表改過，按一下數字回到模板值。調好按「存成我的」，之後在「換一顆」套到任何素材；在底下打字時直接叫它的名字，AI 也會照用。</p>
+  <p><b>成品庫</b>：左側那一欄。畫好的自動放進「我的成品」，點一下就能接著改；手修稿也在那裡。用本機程式開時存成檔案；在網頁上用時存在這個瀏覽器，清除瀏覽資料就沒了，重要的請下載。</p>
+  <p><b>參考圖</b>：按＋、拖進來或 Ctrl+V。程式會先量外形比例，再請 AI 照視角拆零件，畫完自動比對修正。單色背景或去背圖最準。圖只在送出時傳給 AI，頁面不存。</p>
+  <p><b>1 像素點＝幾×幾</b>：1920×1080 螢幕上，一個像素點佔幾乘幾的實體像素。六種都能整除 1080p，不會出現大小不一的點。</p>
+  <p><b>調零件</b>：一個零件一層。點畫面或清單選零件，拖白點改形狀，拖邊上的小點加新點，拖零件本身整個移動（貼在它上面的跟著走）。Delete 刪點或刪零件，方向鍵微調，Ctrl+Z 復原。物件長邊固定，拉得比原本長時放開後會整體縮放。</p>
+  <p><b>手修</b>：把成品按零件拆成圖層逐格修，圖層數量不限。B 鉛筆、E 橡皮擦、G 油漆桶、L 直線、I 吸色、V 移動，1–4 粗細，右鍵吸色，滾輪縮放，空白鍵拖曳平移，Ctrl+Z 復原。稿件自動儲存，存放處和成品庫相同。</p>
+  <p><b>✓ ! ✗</b>：和 sprite_lint.py 同一套門檻，適用 24–63 格的素材，超出這個範圍只列數字。</p>
+</div>
+<dialog id="recipeBox" aria-label="編輯配方"><h2>編輯配方</h2><textarea id="json" spellcheck="false" aria-label="配方 JSON"></textarea><div id="jsonErr" role="alert"></div><div class="end"><button id="jsonClose">取消</button><button id="apply" class="main">套用</button></div></dialog>
+
+<script src="i18n.js"></script>
+<script src="lang-en.js"></script>
+<script src="lang-cn.js"></script>
+<script src="lang-ja.js"></script>
+<script src="lang-ko.js"></script>
+<script src="propgen.js"></script>
+<script src="recipes.js"></script>
+<script src="materials.js"></script>
+<script src="layers.js"></script>
+<script src="reference.js"></script>
+<script src="pixel.js"></script>
+<script src="parts.js"></script>
+<script src="balls.js"></script>
+<script src="editor.js"></script>
+<script src="app.js"></script>
+<script>init();</script>
+</body>
+</html>
