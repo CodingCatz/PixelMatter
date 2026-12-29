@@ -2,7 +2,7 @@
 
 [English](README.md) · 繁體中文 · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-用說的，或給一張參考圖，讓 AI 畫出**能繼續編輯**的像素素材。每個部位的質感是一顆可以細調的「材質球」，也能拖零件、逐格手修。Claude Code、Codex、Gemini CLI、Cursor、GitHub Copilot、claude.ai 都能用。
+用說的，或給一張參考圖，讓 AI 畫出**能繼續編輯**的像素素材。每個部位的質感是一顆可以細調的「材質球」，也能拖零件、逐格手修。Claude Code、Codex、Antigravity、Cursor、GitHub Copilot、claude.ai 都能用。
 
 ![編輯器：左邊成品庫、中間成品、右邊材質球](assets/studio-zh.png)
 
@@ -30,10 +30,10 @@ codex plugin marketplace add CodingCatz/PixelMatter
 codex plugin add pixel-matter@pixel-matter
 ```
 
-**Gemini CLI**
+**Antigravity CLI**
 
 ```bash
-gemini skills install https://github.com/CodingCatz/PixelMatter.git --path skills/pixel-matter
+agy plugin install https://github.com/CodingCatz/PixelMatter
 ```
 
 **Cursor、GitHub Copilot 與其他**支援 Agent Skills 的 AI 工具

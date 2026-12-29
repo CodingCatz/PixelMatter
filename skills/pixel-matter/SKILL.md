@@ -8,7 +8,7 @@ description: |
   不管連續動畫、整張地圖場景、寫實人體。Not for animation, full scenes or realistic people.
 compatibility: Node.js 18.17+ to draw; Python 3 with numpy and Pillow only for reference photos and sprite checks.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # PixelMatter 像素質感
@@ -34,8 +34,8 @@ AI 或新手畫像素物件，常見三種壞法：一開始就上一堆色（�
 4. **一定要打開放大圖看**：不看圖就交的配方，常見毛病是零件浮空、比例怪、特徵小到消失。改到一眼認得出來再跑 `sprite_lint.py`。
 5. 要一批變化：在編輯器裡按變體，或在程式裡用 `PropGen.vary(配方, 種子)`。
 6. **把放大圖直接顯示給使用者**，再給他能動手改的東西，照環境選一種：
-   - AI 跑在使用者自己的電腦（Claude Code、Codex）：在背景跑 `node scripts/studio.js`，成品已在左側成品庫。會一直執行到關掉為止，不要等它結束。
-     有些環境會在回覆結束時一併關掉背景程式（例：Codex 的非互動模式），網址就會打不開。所以給網址的同時，一定附上 `studio.cmd`（Windows）或 `studio.command`（Mac、Linux）的完整路徑，告訴使用者打不開時連點它。
+   - AI 跑在使用者自己的電腦（Claude Code、Codex、Antigravity CLI）：在背景跑 `node scripts/studio.js`，成品已在左側成品庫。會一直執行到關掉為止，不要等它結束。
+     有些環境會在回覆結束時一併關掉背景程式（例：`codex exec`、`agy -p`），網址就會打不開，這種環境不要說編輯器已經開好。啟動後會印出一行重開用的檔案路徑，把那一行連同網址原樣告訴使用者；不要自己另寫啟動檔。
    - AI 跑在雲端或沙箱（claude.ai 對話、雲端工作階段），開不了本機視窗：`node scripts/bundle.js 配方.json --out PixelMatter.html`，把這個單一網頁檔交給使用者，下載後連點就能調材質、拖零件、手修、下載 PNG，不必安裝。
    - 使用者接著用說的改（「換成鏽鐵」「握柄長一點」）：改同一份配方 JSON 再重畫，不要從頭另寫。沒被點名的零件形狀和位置都不要動；重畫後打開放大圖，確認齒、把手這類突出的零件還接在主體上。
 

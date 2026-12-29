@@ -142,12 +142,12 @@ function openPage(url) {
 function main(argv) {
   const opt = (k, d) => { const i = argv.indexOf(k); return i < 0 ? d : argv[i + 1]; }, show = argv.includes("--no-open") ? () => {} : openPage, first = +opt("--port", 4870), shelf = openShelf(path.resolve(opt("--dir", path.join(os.homedir(), "PixelMatter"))));
   const listen = (port) => {
-    const url = `http://127.0.0.1:${port}/`, server = createServer(shelf);
+    const url = `http://127.0.0.1:${port}/`, again = `網址打不開時連點這個檔重開：${path.join(__dirname, WIN ? "studio.cmd" : "studio.command")}`, server = createServer(shelf);
     server.on("error", async (e) => {
       if (e.code !== "EADDRINUSE" || port > first + 20) { console.error(e.message); process.exit(1); }
-      const mine = await fetch(`${url}ping`, { signal: AbortSignal.timeout(1500) }).then((r) => r.text()).then((t) => t === NAME).catch(() => false); if (mine) { console.log(`已經開著了：${url}`); show(url); } else listen(port + 1);
+      const mine = await fetch(`${url}ping`, { signal: AbortSignal.timeout(1500) }).then((r) => r.text()).then((t) => t === NAME).catch(() => false); if (mine) { console.log(`已經開著了：${url}\n${again}`); show(url); } else listen(port + 1);
     });
-    server.listen(port, "127.0.0.1", () => { console.log(`PixelMatter：${url}\n成品資料夾：${shelf.root}\n關掉這個視窗就結束。`); show(url); });
+    server.listen(port, "127.0.0.1", () => { console.log(`PixelMatter：${url}\n成品資料夾：${shelf.root}\n${again}\n關掉這個視窗就結束。`); show(url); });
   };
   listen(first);
 }

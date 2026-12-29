@@ -2,7 +2,7 @@
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · 한국어
 
-말로 설명하거나 참고 이미지를 주면 AI가 **계속 편집할 수 있는** 도트 소재를 그립니다. 부위마다 세밀하게 조정할 수 있는 머티리얼이 있고, 파트를 끌거나 도트 하나하나를 고칠 수도 있습니다. Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot, claude.ai에서 사용할 수 있습니다.
+말로 설명하거나 참고 이미지를 주면 AI가 **계속 편집할 수 있는** 도트 소재를 그립니다. 부위마다 세밀하게 조정할 수 있는 머티리얼이 있고, 파트를 끌거나 도트 하나하나를 고칠 수도 있습니다. Claude Code, Codex, Antigravity, Cursor, GitHub Copilot, claude.ai에서 사용할 수 있습니다.
 
 ![편집기: 왼쪽 라이브러리, 가운데 작품, 오른쪽 머티리얼](assets/studio.png)
 
@@ -30,10 +30,10 @@ codex plugin marketplace add CodingCatz/PixelMatter
 codex plugin add pixel-matter@pixel-matter
 ```
 
-**Gemini CLI**
+**Antigravity CLI**
 
 ```bash
-gemini skills install https://github.com/CodingCatz/PixelMatter.git --path skills/pixel-matter
+agy plugin install https://github.com/CodingCatz/PixelMatter
 ```
 
 **Cursor, GitHub Copilot 등** Agent Skills를 지원하는 AI 도구

@@ -2,7 +2,7 @@
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · 日本語 · [한국어](README.ko.md)
 
-言葉や参考画像から、AI が**あとから編集できる**ドット絵素材を描きます。部位ごとの質感は細かく調整できる「マテリアル」で、パーツのドラッグや1ドット単位の修正もできます。Claude Code、Codex、Gemini CLI、Cursor、GitHub Copilot、claude.ai で使えます。
+言葉や参考画像から、AI が**あとから編集できる**ドット絵素材を描きます。部位ごとの質感は細かく調整できる「マテリアル」で、パーツのドラッグや1ドット単位の修正もできます。Claude Code、Codex、Antigravity、Cursor、GitHub Copilot、claude.ai で使えます。
 
 ![エディター：左にライブラリ、中央に作品、右にマテリアル](assets/studio.png)
 
@@ -30,10 +30,10 @@ codex plugin marketplace add CodingCatz/PixelMatter
 codex plugin add pixel-matter@pixel-matter
 ```
 
-**Gemini CLI**
+**Antigravity CLI**
 
 ```bash
-gemini skills install https://github.com/CodingCatz/PixelMatter.git --path skills/pixel-matter
+agy plugin install https://github.com/CodingCatz/PixelMatter
 ```
 
 **Cursor、GitHub Copilot など**、Agent Skills に対応した AI ツール

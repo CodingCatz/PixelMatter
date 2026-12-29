@@ -2,7 +2,7 @@
 
 English · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-Describe a prop, or give a reference photo, and get pixel art you can **keep editing**. Every area has its own tunable 2D pixel material, and you can drag parts or fix single pixels by hand. Works with Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot and claude.ai.
+Describe a prop, or give a reference photo, and get pixel art you can **keep editing**. Every area has its own tunable 2D pixel material, and you can drag parts or fix single pixels by hand. Works with Claude Code, Codex, Antigravity, Cursor, GitHub Copilot and claude.ai.
 
 ![The editor: library on the left, sprite in the middle, materials on the right](assets/studio.png)
 
@@ -30,10 +30,10 @@ codex plugin marketplace add CodingCatz/PixelMatter
 codex plugin add pixel-matter@pixel-matter
 ```
 
-**Gemini CLI**
+**Antigravity CLI**
 
 ```bash
-gemini skills install https://github.com/CodingCatz/PixelMatter.git --path skills/pixel-matter
+agy plugin install https://github.com/CodingCatz/PixelMatter
 ```
 
 **Cursor, GitHub Copilot and other AI tools** that support Agent Skills
