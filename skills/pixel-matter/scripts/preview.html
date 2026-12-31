@@ -148,7 +148,7 @@
   <p><b>參考圖</b>：按＋、拖進來或 Ctrl+V。程式會先量外形比例，再請 AI 照視角拆零件，畫完自動比對修正。單色背景或去背圖最準。圖只在送出時傳給 AI，頁面不存。</p>
   <p><b>1 像素點＝幾×幾</b>：1920×1080 螢幕上，一個像素點佔幾乘幾的實體像素。六種都能整除 1080p，不會出現大小不一的點。</p>
   <p><b>調零件</b>：一個零件一層。點畫面或清單選零件，拖白點改形狀，拖邊上的小點加新點，拖零件本身整個移動（貼在它上面的跟著走）。Delete 刪點或刪零件，方向鍵微調，Ctrl+Z 復原。物件長邊固定，拉得比原本長時放開後會整體縮放。</p>
-  <p><b>手修</b>：把成品按零件拆成圖層逐格修，圖層數量不限。B 鉛筆、E 橡皮擦、G 油漆桶、L 直線、I 吸色、V 移動，1–4 粗細，右鍵吸色，滾輪縮放，空白鍵拖曳平移，Ctrl+Z 復原。稿件自動儲存，存放處和成品庫相同。</p>
+  <p><b>手修</b>：把成品按零件拆成圖層逐格修，圖層數量不限。B 鉛筆、E 橡皮擦、G 油漆桶、L 直線、I 吸色、V 移動，1–4 粗細，右鍵吸色，滾輪縮放，空白鍵拖曳平移，Ctrl+Z 復原。旋轉與翻轉在圖層的「…」（只動這一層）和「稿件」選單（整份）。稿件自動儲存，存放處和成品庫相同。</p>
   <p><b>✓ ! ✗</b>：和 sprite_lint.py 同一套門檻，適用 24–63 格的素材，超出這個範圍只列數字。</p>
 </div>
 <dialog id="recipeBox" aria-label="編輯配方"><h2>編輯配方</h2><textarea id="json" spellcheck="false" aria-label="配方 JSON"></textarea><div id="jsonErr" role="alert"></div><div class="end"><button id="jsonClose">取消</button><button id="apply" class="main">套用</button></div></dialog>
@@ -161,6 +161,7 @@
 <script src="propgen.js"></script>
 <script src="recipes.js"></script>
 <script src="materials.js"></script>
+<script src="rotate.js"></script>
 <script src="layers.js"></script>
 <script src="reference.js"></script>
 <script src="pixel.js"></script>

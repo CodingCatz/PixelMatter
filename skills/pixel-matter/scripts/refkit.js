@@ -104,5 +104,5 @@ function cli(argv) {
 }
 // #endregion 命令
 
-module.exports = { readRef, gridSheet, compareSheet };
+module.exports = { readImage, readRef, gridSheet, compareSheet };
 if (require.main === module) process.exitCode = cli(process.argv.slice(2));

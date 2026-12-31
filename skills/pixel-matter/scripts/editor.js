@@ -185,11 +185,20 @@ const Editor = (() => {
   }
   /** 檢視選單。 */
   const viewItems = () => Object.entries(LOOKS).map(([k, [t, n]]) => item(t, n, () => { ed.view = k; render(); }, ed.view === k));
+  /** 旋轉與翻轉：whole 是整份，否則只動目前圖層。拖的時候即時看，放開才記一步復原。 */
+  function turnItems(whole, off) {
+    const label = whole ? "整份旋轉角度" : "旋轉角度", now = Layers.angle(ed.doc, whole), field = (type, more) => { const i = el("input", { type, min: -180, max: 180, disabled: !!off, ...more }); i.value = now; i.setAttribute("aria-label", label); return i; };
+    const bar = field("range", { step: 1 }), box = field("number", { step: "any", className: "field num" }); let from = null; bar.id = whole ? "edSpinAll" : "edSpin"; box.id = `${bar.id}Num`;
+    const show = (v) => { from = from || ed.doc; ed.doc = Layers.rotate(from, v, whole); render(); }, settle = () => { if (!from) return; const next = ed.doc; ed.doc = from; from = null; commit(next); };
+    bar.oninput = () => { box.value = bar.value; show(+bar.value); }; bar.onchange = settle; box.onchange = () => { const v = Math.max(-180, Math.min(180, +box.value || 0)); box.value = bar.value = v; show(v); settle(); };
+    const mirror = (t, axis) => { const b = item(t, "", () => commit(Layers.flip(ed.doc, axis, whole))); b.disabled = !!off; return b; };
+    return [el("label", { className: "chk" }, whole ? "整份旋轉" : "旋轉", bar, box, "度"), mirror(whole ? "整份左右翻轉" : "左右翻轉", "x"), mirror(whole ? "整份上下翻轉" : "上下翻轉", "y")];
+  }
   /** 圖層的其他操作。 */
   function layerItems() {
     const cur = Layers.active(ed.doc), i = Layers.index(ed.doc), act = (t, n, fn, off) => { const b = item(t, n, () => commit(fn(ed.doc))); b.disabled = !!off; return b; };
     const name = el("input", { className: "field", value: tr(cur.name), maxLength: 24, onchange: () => commit(Layers.patch(ed.doc, cur.id, { name: name.value.trim() || tr("圖層") })), onkeydown: (e) => { if (e.key === "Enter" && !e.isComposing) $("popLayer").hidePopover(); } }); name.setAttribute("aria-label", "圖層名稱"); name.id = "edLayName";
-    return [name, act("複製這層", "", Layers.duplicate), act("向下合併", "併進下面一層", Layers.mergeDown, !i || cur.locked || ed.doc.layers[i - 1].locked), act("刪除這層", cur.locked ? "先解鎖才能刪" : "", Layers.remove, ed.doc.layers.length < 2 || cur.locked)];
+    return [name, act("複製這層", "", Layers.duplicate), act("向下合併", "併進下面一層", Layers.mergeDown, !i || cur.locked || ed.doc.layers[i - 1].locked), act("刪除這層", cur.locked ? "先解鎖才能刪" : "", Layers.remove, ed.doc.layers.length < 2 || cur.locked), el("hr"), ...turnItems(false, cur.locked)];
   }
   /** 稿件選單：切換、開檔、畫布大小、刪除。 */
   function docItems() {
@@ -197,7 +206,7 @@ const Editor = (() => {
     const resize = btn("套用", () => { const [a, b] = [w, h].map((i) => Math.max(8, Math.min(256, Math.round(+i.value) || 0))); $("popDocs").hidePopover(); if (a !== ed.doc.w || b !== ed.doc.h) commit(Layers.resize(ed.doc, a, b)); }); resize.id = "edResize";
     const drop = btn("刪除這份稿", () => { if (drop.dataset.sure) { $("popDocs").hidePopover(); dropDoc(); } else { drop.dataset.sure = "1"; drop.textContent = "再按一次刪除"; } }); drop.id = "edDrop";
     return [...[Layers.pack(ed.doc), ...drafts.list.filter((d) => d.key !== ed.doc.key)].map((d) => item(d.name, `${d.w}×${d.h} 格，${d.layers.length} 層`, () => { if (d.key !== ed.doc.key) { flush(); load(Layers.unpack(drafts.list.find((x) => x.key === d.key))); } }, d.key === ed.doc.key)), el("hr"),
-      item("開空白稿", "", blank), item("開專案檔", "", () => $("edFile").click()), ...(ed.doc.recipe ? [item("從配方更新", "基本圖層換成目前配方，自己加的圖層留著", () => rebase()), item("按零件分層", "一個零件一層", () => rebase("part"), ed.doc.by === "part"), item("按步驟分層", "6 步 6 層", () => rebase("step"), ed.doc.by !== "part")] : []), el("label", { className: "chk" }, "畫布", w, "×", h, resize), drop];
+      item("開空白稿", "", blank), item("開專案檔", "", () => $("edFile").click()), ...(ed.doc.recipe ? [item("從配方更新", "基本圖層換成目前配方，自己加的圖層留著", () => rebase()), item("按零件分層", "一個零件一層", () => rebase("part"), ed.doc.by === "part"), item("按步驟分層", "6 步 6 層", () => rebase("step"), ed.doc.by !== "part")] : []), el("label", { className: "chk" }, "畫布", w, "×", h, resize), el("hr"), ...turnItems(true), el("hr"), drop];
   }
   /** 中欄內容：畫布、1080p 畫面或逐層步驟。 */
   function renderView() {

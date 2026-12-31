@@ -4,8 +4,8 @@
  * 圖層的 img 一律「先複製再改」，所以復原只要記住舊的 doc，不必整份拷貝。
  */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(); else root.Layers = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./rotate.js")); else root.Layers = factory(root.Rotate);
+})(typeof self !== "undefined" ? self : this, function (Rotate) {
   "use strict";
 
   // #region 像素圖
@@ -79,6 +79,24 @@
     const ox = Math.trunc((w - doc.w) / 2), oy = h - doc.h;
     return { ...doc, w, h, layers: doc.layers.map((l) => ({ ...l, img: blit(makeImg(w, h), l.img, ox, oy) })) };
   }
+  /** 轉過的文件記得原稿與角度：連續調角度永遠從原稿重轉，不會越轉越爛；畫過別的就從新的樣子算起。 */
+  const turned = new WeakMap();
+  const origin = (doc, whole) => { const t = turned.get(doc); return t && t.whole === whole ? t : { doc, deg: 0, whole }; };
+  /** 目前轉了幾度（離原稿）。 */
+  const angle = (doc, whole) => origin(doc, whole).deg;
+  const subject = (doc, whole) => (whole ? flatten(doc) : active(doc).img);
+  /** 照同一張對照表搬圖層；沒被選到的圖層只跟著補到新畫布大小。 */
+  function remap(doc, map, whole) {
+    const ox = (map.w - doc.w) / 2, oy = (map.h - doc.h) / 2, stay = (l) => (ox || oy ? { ...l, img: blit(makeImg(map.w, map.h), l.img, ox, oy) } : l);
+    return { ...doc, w: map.w, h: map.h, layers: doc.layers.map((l) => (whole || l.id === doc.active ? { ...l, img: Rotate.apply(l.img, map) } : stay(l))) };
+  }
+  /** 轉到離原稿 deg 度；whole 是整份一起轉，否則只轉目前圖層。畫布不夠大會自動加大。 */
+  function rotate(doc, deg, whole) {
+    const from = origin(doc, whole).doc; if (!(deg % 360)) return from;
+    const out = remap(from, Rotate.turnMap(subject(from, whole), deg), whole); turned.set(out, { doc: from, deg, whole }); return out;
+  }
+  /** 左右（x）或上下（y）翻轉。 */
+  const flip = (doc, axis, whole) => remap(doc, Rotate.flipMap(subject(doc, whole), axis), whole);
   /** 換掉配方產生的基本圖層，自己加的圖層保留並疊在上面。 */
   function rebase(doc, base) {
     const { w, h } = base[0].img, own = resize(doc, w, h).layers.filter((l) => !l.base), layers = [...base, ...own];
@@ -158,5 +176,5 @@
   }
   // #endregion 存檔格式
 
-  return { makeImg, clone, at, layer, split, create, active, index, patch, add, duplicate, remove, move, mergeDown, shift, resize, rebase, flatten, stages, lineCells, brush, paint, region, colors, pack, unpack };
+  return { makeImg, clone, at, layer, split, create, active, index, patch, add, duplicate, remove, move, mergeDown, shift, resize, angle, rotate, flip, rebase, flatten, stages, lineCells, brush, paint, region, colors, pack, unpack };
 });
